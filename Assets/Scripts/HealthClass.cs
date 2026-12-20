@@ -15,7 +15,7 @@ public class HealthClass : MonoBehaviour
         Health = math.min(Health + amount, MaxHealth);
     }
 
-    protected void TakeDamage(int amount)
+    public void TakeDamage(int amount)
     {
         Health -= amount;
     }

@@ -3,23 +3,21 @@ using UnityEngine;
 
 public class Bullet : MonoBehaviour
 {
-    [SerializeField] private float speed = 12f;
-    [SerializeField] private float lifetime = 2f;
-    [SerializeField] private LayerMask enemyLayer;
-    [SerializeField] private LayerMask wallLayer;
+    [SerializeField] protected float speed = 12f;
+    [SerializeField] protected LayerMask enemyLayer;
+    [SerializeField] protected LayerMask wallLayer;
     private Vector2 _direction;
+    protected Collider2D[] colliders;
     
-    public void Init(Vector2 direction)
+    public void Init(Vector2 direction, float lifetime)
     {
         _direction = direction;
-        Destroy(gameObject, lifetime); // évite que les balles perdues s'accumulent
+        Destroy(gameObject, lifetime);
     }
 
-    void Update()
+    protected virtual void HitWall(Collider2D hit)
     {
-        transform.position += (Vector3)(_direction * (speed * Time.deltaTime));
-        Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, 0.2f, enemyLayer | wallLayer);
-        foreach (Collider2D hit in hits)
+        if (hit.CompareTag("Wall"))
         {
             // Rebond : on calcule la normale du mur au point le plus proche
             Vector2 closest = hit.ClosestPoint(transform.position);
@@ -29,5 +27,27 @@ public class Bullet : MonoBehaviour
             _direction = Vector2.Reflect(_direction, normal);
             transform.position = closest + normal * 0.2f; // on sort du mur
         }
+    }
+
+    protected virtual void HitEnemy(Collider2D hit)
+    {
+        if (hit.CompareTag("Enemy"))
+        {
+            Destroy(gameObject);
+            EnemyHealth eh = hit.GetComponent<EnemyHealth>();
+            if (eh != null)
+            {
+                eh.TakeDamage(5);
+            }
+        }
+    }
+    
+    protected virtual void Update()
+    {
+        transform.position += (Vector3)(_direction * (speed * Time.deltaTime));
+        Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, 0.2f, enemyLayer | wallLayer);
+        colliders = hits;
+        colliders = hits;
+        Debug.Log("hits: " + hits.Length + " / colliders: " + colliders.Length);
     }
 }
